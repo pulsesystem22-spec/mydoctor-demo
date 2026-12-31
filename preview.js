@@ -1,4 +1,12 @@
 const paths={
+'home':'<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>',
+'menu':'<path d="M4 6h16M4 12h16M4 18h16"/>',
+'chevron-left':'<path d="m15 6-6 6 6 6"/>',
+'headphones':'<path d="M3 13v-2a9 9 0 0 1 18 0v2M3 13h4v7H3zm14 0h4v7h-4z"/>',
+'stethoscope':'<path d="M5 3v6a5 5 0 0 0 10 0V3M3 3h4m6 0h4M10 14v2a5 5 0 0 0 10 0"/><circle cx="20" cy="13" r="2"/>',
+'user-plus':'<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m4-13v8m-4-4h8"/>',
+'languages':'<path d="M3 5h12M9 3v2m3 0c0 7-4 11-9 13m2-9c2 4 5 7 9 9m1 3 4-12 4 12m-7-4h6"/>',
+'messages-square':'<path d="M3 4h14v10H8l-5 4zM17 8h4v12l-4-3h-7v-3"/>',
 'user':'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
 'users':'<circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 3a6 6 0 0 1 4 6"/>',
 'pencil':'<path d="m4 20 4-1 12-12-3-3L5 16zM14 7l3 3"/>',
