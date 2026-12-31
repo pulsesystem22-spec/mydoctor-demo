@@ -1,0 +1,72 @@
+<!doctype html><html lang="ar" dir="rtl" class="pulse-followup"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>متابعة Pulse | MyDoctor</title><link rel="stylesheet" href="tailwind.css"><style>
+    html, body { height: 100%; margin: 0; }
+    * { font-family: 'DM Sans', sans-serif; }
+    .timeline-line { position: absolute; left: 20px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, #3b82f6, #93c5fd, #dbeafe); }
+    .timeline-dot { position: absolute; left: 13px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid #fff; z-index: 2; box-shadow: 0 0 0 2px rgba(59,130,246,0.3); }
+    #pulse-timeline { display: none; }
+    .pulse-followup #pulse-timeline { display: block; }
+    .pulse-followup #timeline-scroll > :first-child,
+    .pulse-followup #followup-composer,
+    .pulse-followup #followup-header-actions,
+    .pulse-followup #header-specialty:not([data-loaded]),
+    .pulse-followup #header-doctor-name:not([data-loaded]) { display: none; }
+    .msg-card { opacity: 0; transform: translateY(16px); animation: cardIn 0.5s ease forwards; }
+    @keyframes cardIn { to { opacity: 1; transform: translateY(0); } }
+    .msg-card:nth-child(1) { animation-delay: 0.05s; }
+    .msg-card:nth-child(2) { animation-delay: 0.12s; }
+    .msg-card:nth-child(3) { animation-delay: 0.19s; }
+    .msg-card:nth-child(4) { animation-delay: 0.26s; }
+    .msg-card:nth-child(5) { animation-delay: 0.33s; }
+    .msg-card:nth-child(6) { animation-delay: 0.4s; }
+    .msg-card:nth-child(7) { animation-delay: 0.47s; }
+    .msg-card:nth-child(8) { animation-delay: 0.54s; }
+    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card-hover:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+    .pulse-dot { animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .input-glow:focus { box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .xray-img { background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #1e293b 100%); position: relative; overflow: hidden; }
+    .xray-img::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 40% 45%, rgba(148,197,251,0.15) 0%, transparent 60%); }
+    .badge-pulse { animation: badgePulse 3s ease-in-out infinite; }
+    @keyframes badgePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.3); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0); } }
+  </style>
+<style>body { box-sizing: border-box; }</style>
+<style>.pulse-followup #timeline-scroll>#pulse-timeline{display:block!important}.ico{display:inline-block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.msg-card{opacity:1!important}#app-wrapper{height:100dvh!important;background:#e9edf3!important}</style><script defer src="preview.js"></script><script defer src="pulse-demo.js"></script></head><body class="h-full"><div id="page"><div id="app-wrapper" class="h-full w-full flex flex-col" style="max-width:480px;margin:0 auto"><header id="app-header" style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%);" class="flex-shrink-0 px-4 pt-3 pb-4 relative overflow-hidden">
+                   <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2260%22><circle cx=%2230%22 cy=%2230%22 r=%221%22 fill=%22white%22/></svg>');">
+			       </div>
+                   <div class="relative z-10">
+                          <div class="flex items-center gap-3">
+							   <button id="followup-back" class="w-9 h-9 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 transition-colors" aria-label="Go back"> 
+								    <i data-lucide="arrow-left" style="width:18px;height:18px;color:#fff;"></i> 
+							  </button>
+                              <div class="flex items-center gap-3 flex-1 min-w-0">
+                                    <div class="relative flex-shrink-0">
+                                          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-blue-200 to-blue-100 flex items-center justify-center shadow-lg ring-2 ring-white/30">
+                                              <svg width="26" height="26" viewbox="0 0 26 26" fill="none">
+                                                      <circle cx="13" cy="9" r="5" fill="#2563eb" />
+												      <path d="M3 24c0-5.523 4.477-10 10-10s10 4.477 10 10" fill="#2563eb" />
+												      <rect x="10" y="6" width="6" height="2" rx="1" fill="#fff" />
+												      <rect x="12" y="5" width="2" height="4" rx="1" fill="#fff" />
+                                              </svg>
+                                          </div>
+                                          <div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-blue-600 badge-pulse"></div>
+                                    </div>
+                                    <div class="min-w-0">
+                                         <h1 id="header-doctor-name" class="text-white font-semibold text-base truncate leading-tight">Demo Clinic</h1>
+                                         <p id="header-specialty" class="text-blue-200 text-xs mt-0.5 truncate">Pulse</p>
+                                    </div>
+                             </div>
+                             <div id="followup-header-actions" class="flex items-center gap-1.5 flex-shrink-0">
+								      <span class="text-emerald-300 text-[10px] font-medium flex items-center gap-1"> 
+										   <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full pulse-dot">
+										         </span> Online </span> 
+								                 <button class="w-9 h-9 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 transition-colors ml-1" aria-label="More options"> 
+											     <i data-lucide="more-vertical" style="width:16px;height:16px;color:#fff;"></i> 
+								                 </button>
+                             </div>
+                         </div>
+                     </div>
+   </header>
+<main id="timeline-scroll" class="flex-1 overflow-auto px-3 py-4 relative" style="scroll-behavior:smooth"><div id="pulse-timeline" class="relative" style="padding-left:40px" aria-live="polite"></div></main></div></div></body></html>
