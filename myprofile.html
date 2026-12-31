@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ar" class="h-full" dir="rtl">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Profile</title>
+  
+	  
+	 
+	  
+	 
+	 
+	 
+  
+  <style>
+    * { font-family: 'Outfit', sans-serif; box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    ::-webkit-scrollbar { width: 0; height: 0; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+/*
+    .phone-frame {
+      width: 393px;
+      height: 852px;
+      border-radius: 48px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 0 12px #1a1a2e, 0 0 0 14px #2a2a4a, 0 30px 80px rgba(0,0,0,0.4);
+    }
+    .phone-notch {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 160px; height: 34px; background: #1a1a2e;
+      border-radius: 0 0 24px 24px; z-index: 50;
+    }
+    .phone-notch-inner {
+      width: 80px; height: 6px; background: #2a2a4a;
+      border-radius: 3px; margin: 12px auto 0;
+    }
+    .phone-home-bar {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      width: 140px; height: 5px; background: rgba(255,255,255,0.3);
+      border-radius: 3px; z-index: 50;
+    }
+*/
+    .gradient-header {
+      background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 40%, #084298 100%);
+    }
+    .card-shadow {
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; margin: 3px; }
+    .tag-red { background: #fef2f2; color: #dc2626; }
+    .tag-orange { background: #fff7ed; color: #ea580c; }
+    .tag-blue { background: #eff6ff; color: #2563eb; }
+    .tag-green { background: #f0fdf4; color: #16a34a; }
+    .tag-purple { background: #faf5ff; color: #9333ea; }
+
+    .doctor-card { width: 140px;
+  flex: 0 0 auto; }
+    .record-btn { transition: all 0.2s ease; }
+    .record-btn:active { transform: scale(0.95); }
+
+    .toggle-track {
+      width: 48px; height: 26px; border-radius: 13px;
+      background: #d1d5db; position: relative; cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .toggle-track.active { background: #0d6efd; }
+    .toggle-thumb {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: white; position: absolute; top: 2px; left: 2px;
+      transition: transform 0.3s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle-track.active .toggle-thumb { transform: translateX(22px); }
+
+    .info-row {
+      display: flex; align-items: center; padding: 11px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-right: 12px;
+    }
+
+    .fade-in { animation: fadeIn 0.4s ease forwards; opacity: 0; }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .bottom-actions {
+      position: sticky; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(to top, white 70%, transparent);
+      padding: 16px 20px 20px; z-index: 40;
+    }
+
+    .danger-btn {
+      color: #dc2626; border: 1px solid #fecaca;
+      background: #fef2f2; border-radius: 12px;
+      padding: 12px; text-align: center; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .danger-btn:hover { background: #fee2e2; }
+
+    .avatar-ring {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6, #1d4ed8);
+      padding: 3px; border-radius: 50%;
+    }
+
+  </style>
+  
+  <style>
+    body { box-sizing: border-box; }
+    .profile-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, .55); display: none; align-items: flex-end; }
+    .profile-modal.open { display: flex; }
+    .profile-form-sheet { width: 100%; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 22px 18px 30px; direction: inherit; }
+    .profile-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .profile-form-field { display: flex; flex-direction: column; gap: 6px; text-align: start; }
+    .profile-form-field.full { grid-column: 1 / -1; }
+    .profile-form-field label { color: #475569; font-size: 12px; font-weight: 600; }
+    .profile-form-field input, .profile-form-field select, .profile-form-field textarea { width: 100%; box-sizing: border-box; border: 1px solid #dbe3ef; border-radius: 12px; padding: 11px 12px; color: #1e293b; background: #f8fafc; font-size: 14px; outline: none; }
+    .profile-form-field textarea { min-height: 72px; resize: vertical; }
+    .profile-form-field input:focus, .profile-form-field select:focus, .profile-form-field textarea:focus { border-color: #2563eb; background: #fff; }
+    .profile-form-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .profile-form-actions button { flex: 1; border: 0; border-radius: 14px; padding: 13px; font-weight: 700; }
+    .profile-save { background: #2563eb; color: white; }
+    .profile-cancel { background: #e2e8f0; color: #334155; }
+    .profile-error { color: #dc2626; font-size: 12px; min-height: 18px; margin-top: 8px; text-align: start; }
+    .medical-records-row { display: flex; flex-wrap: nowrap; gap: 8px; width: 100%; }
+    .medical-records-row .record-btn { flex: 1 1 0; min-width: 0; padding: 10px 4px; }
+    .language-button.active { background: #fff; color: #2563eb; box-shadow: 0 1px 3px rgba(15, 23, 42, .15); font-weight: 700; }
+    .language-button:not(.active) { color: #64748b; font-weight: 500; }
+    .profile-stats > .text-center { flex: 1 1 0; min-width: 0; }
+    .profile-stats > .text-center .text-xs { white-space: normal; line-height: 1.15; font-size: 10px !important; }
+    .date-age-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, .65fr); gap: 16px; align-items: center; }
+    .age-value { color: #2563eb; font-weight: 700; }
+    .saved-doctors-summary { width:100%;border:0;background:#fff;padding:15px 16px;border-radius:18px;display:flex;align-items:center;gap:12px;text-align:start;box-shadow:0 2px 12px rgba(0,0,0,.06); }
+    .saved-doctors-icon { width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 44px;background:#fdf2f8;color:#db2777; }
+    .saved-doctors-summary-copy { flex:1;min-width:0; }
+    .saved-doctors-summary-copy strong { display:block;color:#1e293b;font-size:14px; }
+    .saved-doctors-summary-copy span { display:block;color:#94a3b8;font-size:11px;margin-top:3px; }
+    .saved-doctors-panel { margin-top:10px;display:grid;gap:9px; }
+    .saved-doctors-panel.hidden { display:none; }
+    .saved-doctor-item { width:100%;border:1px solid #e8eef7;background:#fff;padding:12px;border-radius:17px;display:flex;align-items:center;gap:11px;text-align:start;box-shadow:0 2px 10px rgba(15,23,42,.04); }
+    .saved-doctor-avatar { width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#dbeafe,#eff6ff);color:#2563eb;font-weight:800; }
+    .saved-doctor-avatar img { width:100%;height:100%;object-fit:cover; }
+    .saved-doctor-copy { flex:1;min-width:0; }
+    .saved-doctor-copy strong,.saved-doctor-copy span { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+    .saved-doctor-copy strong { color:#1e293b;font-size:13px; }
+    .saved-doctor-copy span { color:#64748b;font-size:11px;margin-top:3px; }
+    .saved-doctor-remove { width:36px;height:36px;flex:0 0 36px;border:0;border-radius:11px;background:#fdf2f8;color:#db2777;display:flex;align-items:center;justify-content:center; }
+    #headerDoctorsButton { border:0;background:transparent;padding:0;cursor:pointer; }
+    @media (max-width: 520px) { .profile-form-grid { grid-template-columns: 1fr; } .profile-form-field.full { grid-column: auto; } }
+  </style>
+  
+	 
+ <link rel="stylesheet" href="tailwind.css"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><style>[hidden]{display:none!important}html,body{min-height:100%;}body{font-family:Outfit,'Noto Sans Arabic',Tahoma,sans-serif}.ico{display:inline-block;width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.phone-frame{min-height:100vh;max-width:480px;margin:auto}.fade-in{opacity:1!important}</style><script defer src="preview.js"></script></head>
+ 
+ <body class="h-full font-main" style="background-color: #f0f4f8;">
+	 
+	 
+	 <div id="page" data-page="elprofile">
+	 
+	 
+	 
+	 
+	 
+	   <div class="phone-frame bg-gray-50 flex flex-col relative">
+          
+
+		   
+		   <div class="phone-home-bar"></div>
+           
+		   <div id="appContent" class="flex-1 overflow-y-auto hide-scrollbar" style="padding-bottom: 100px;">
+                   <header class="gradient-header pt-16 pb-12 px-8 text-center relative" style="height: 17rem;padding-top: 2rem;">
+					      <button id="editProfileHeader" class="absolute top-12 w-9 h-9 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm" style="right:20px;left:auto;" aria-label="Edit profile"> 
+							   <i data-lucide="pencil" style="width:16px;height:16px;color:white;"></i> 
+					      </button> 
+					      <button id="profileBackButton" class="absolute top-12 w-9 h-9 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm" style="left:20px;right:auto;" aria-label="Go back"> 
+							   <i data-lucide="arrow-left" style="width:16px;height:16px;color:white;"></i> 
+					      </button>
+     
+					      <div class="flex flex-col items-center">
+                               <div class="avatar-ring mb-3">
+                                      <div id="patientInitials" class="w-20 h-20 rounded-full bg-brand-200 flex items-center justify-center text-brand-700 text-2xl font-bold border-3 border-white" style="border: 3px solid white;">
+                                            —
+                                      </div>
+                               </div>
+                               <h1 id="patientName" class="text-xl font-bold text-white">—</h1>
+                               <p id="patientSubtitle" data-i18n="patient_profile" class="text-blue-200 text-sm mt-1">Patient Profile</p>
+                               <div class="flex items-center gap-2 mt-2">
+								      <span id="patientIdBadge" class="bg-white/20 backdrop-blur-sm text-white text-xs px-3 py-1 rounded-full">ID: —</span> 
+								              <span class="bg-emerald-400/30 backdrop-blur-sm text-white text-xs px-3 py-1 rounded-full flex items-center gap-1"> 
+												     <span class="w-1.5 h-1.5 bg-emerald-300 rounded-full"></span>
+											     <span data-i18n="active">Active</span>
+								              </span>
+                               </div>
+                          </div>
+	             </header>
+    
+			   
+			   
+			   
+			   <div class="px-5 -mt-5 relative z-10 mb-4">
+                  <div class="profile-stats bg-white rounded-2xl card-shadow p-4 flex items-center justify-around" style="position: relative; top:-2rem;">
+                      <div class="text-center">
+                          <p class="text-lg font-bold text-brand-600">0</p>
+                          <p data-i18n="visits" class="text-xs text-gray-400">Visits</p>
+                      </div>
+                  <div class="w-px h-8 bg-gray-200"></div>
+                  <button id="headerDoctorsButton" type="button" class="text-center">
+                          <p id="savedDoctorsCountHeader" class="text-lg font-bold text-brand-600">0</p>
+                          <p data-i18n="doctors" class="text-xs text-gray-400">Doctors</p>
+                  </button>
+                  <div class="w-px h-8 bg-gray-200"></div>
+                          <div class="text-center">
+                             <p id="headerBloodType" class="text-lg font-bold text-brand-600">—</p>
+                             <p data-i18n="blood" class="text-xs text-gray-400">Blood</p>
+                           </div>
+                  <div class="w-px h-8 bg-gray-200"></div>
+                           <div class="text-center">
+                             <p class="text-lg font-bold text-brand-600">0</p>
+                             <p data-i18n="reports" class="text-xs text-gray-400">Reports</p>
+                           </div>
+                  </div>
+               </div>
+			   
+			   
+			   
+			   
+			   
+    <section class="px-5 mb-4 fade-in" style="animation-delay:0.1s">
+     <h2 id="personalInfoTitle" data-i18n="personal_information" class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 px-1">Personal Information</h2>
+     <div class="bg-white rounded-2xl card-shadow p-4">
+      <div class="info-row">
+       <div class="info-icon bg-blue-50">
+        <i data-lucide="user" style="width:18px;height:18px;color:#2563eb;"></i>
+       </div>
+       <div class="flex-1 min-w-0">
+        <p data-i18n="full_name" class="text-xs text-gray-400">Full Name</p>
+        <p id="profileFullName" class="text-sm font-medium text-gray-800 truncate">—</p>
+       </div>
+      </div>
+      <div class="info-row">
+       <div class="info-icon bg-green-50">
+        <i data-lucide="phone" style="width:18px;height:18px;color:#16a34a;"></i>
+       </div>
+       <div class="flex-1 min-w-0">
+        <p data-i18n="phone_number" class="text-xs text-gray-400">Phone Number</p>
+        <p id="profilePhone" class="text-sm font-medium text-gray-800">—</p>
+       </div>
+      </div>
+      <div class="info-row">
+       <div class="info-icon bg-purple-50">
+        <i data-lucide="mail" style="width:18px;height:18px;color:#9333ea;"></i>
+       </div>
+       <div class="flex-1 min-w-0">
+        <p data-i18n="email" class="text-xs text-gray-400">Email</p>
+        <p id="profileEmail" class="text-sm font-medium text-gray-800 truncate">—</p>
+       </div>
+      </div>
+      <div class="info-row">
+       <div class="info-icon bg-orange-50">
+        <i data-lucide="calendar" style="width:18px;height:18px;color:#ea580c;"></i>
+       </div>
+       <div class="flex-1 min-w-0 date-age-grid">
+        <div><p data-i18n="date_of_birth" class="text-xs text-gray-400">Date of Birth</p><p id="profileBirthDate" class="text-sm font-medium text-gray-800">—</p></div>
+        <div><p data-i18n="age" class="text-xs text-gray-400">Age</p><p id="profileAge" class="text-sm age-value">—</p></div>
+       </div>
+      </div>
+      <div class="info-row">
+       <div class="info-icon bg-pink-50">
+        <i data-lucide="users" style="width:18px;height:18px;color:#ec4899;"></i>
+       </div>
+       <div class="flex-1 min-w-0">
+        <p data-i18n="gender" class="text-xs text-gray-400">Gender</p>
+        <p id="profileGender" class="text-sm font-medium text-gray-800">—</p>
+       </div>
+      </div>
+      <div class="info-row">
+       <div class="info-icon bg-amber-50">
+        <i data-lucide="map" style="width:18px;height:18px;color:#d97706;"></i>
+       </div>
+       <div class="flex-1 min-w-0">
+        <p data-i18n="governorate" class="text-xs text-gray-400">Governorate</p>
+        <p id="profileGovernorate" class="text-sm font-medium text-gray-800 truncate">—</p>
+       </div>
+      </div>
+      <div class="info-row">
+       <div class="info-icon bg-teal-50">
+        <i data-lucide="map-pin" style="width:18px;height:18px;color:#14b8a6;"></i>
+       </div>
+       <div class="flex-1 min-w-0">
+        <p data-i18n="address" class="text-xs text-gray-400">Address</p>
+        <p id="profileAddress" class="text-sm font-medium text-gray-800 truncate">—</p>
+       </div>
+      </div>
+      <div class="info-row">
+       <div class="info-icon bg-red-50">
+        <i data-lucide="phone-call" style="width:18px;height:18px;color:#dc2626;"></i>
+       </div>
+       <div class="flex-1 min-w-0">
+        <p data-i18n="emergency_contact" class="text-xs text-gray-400">Emergency Contact</p>
+        <p id="profileEmergency" class="text-sm font-medium text-gray-800">—</p>
+       </div>
+      </div>
+     </div>
+    </section>
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+    <section class="px-5 mb-4 fade-in" style="animation-delay:0.15s">
+     <h2 id="medicalSummaryTitle" data-i18n="medical_summary" class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 px-1">Medical Summary</h2>
+     <div class="bg-white rounded-2xl card-shadow p-4">
+      <div class="mb-3">
+       <div class="flex items-center gap-2 mb-2"><i data-lucide="droplets" style="width:15px;height:15px;color:#dc2626;"></i> <span data-i18n="blood_type" class="text-xs font-semibold text-gray-500">Blood Type</span>
+       </div><span id="profileBloodType" class="tag tag-red font-bold text-sm">—</span>
+      </div>
+      <div class="mb-3">
+       <div class="flex items-center gap-2 mb-2"><i data-lucide="alert-triangle" style="width:15px;height:15px;color:#ea580c;"></i> <span data-i18n="allergies" class="text-xs font-semibold text-gray-500">Allergies</span>
+       </div><span id="profileAllergies" class="text-xs text-gray-600">—</span>
+      </div>
+      <div class="mb-3">
+       <div class="flex items-center gap-2 mb-2"><i data-lucide="heart-pulse" style="width:15px;height:15px;color:#2563eb;"></i> <span data-i18n="chronic_diseases" class="text-xs font-semibold text-gray-500">Chronic Diseases</span>
+       </div><span id="profileChronicDiseases" class="text-xs text-gray-600">—</span>
+      </div>
+      <div class="mb-3">
+       <div class="flex items-center gap-2 mb-2"><i data-lucide="pill" style="width:15px;height:15px;color:#16a34a;"></i> <span data-i18n="current_medications" class="text-xs font-semibold text-gray-500">Current Medications</span>
+       </div><span id="profileMedications" class="text-xs text-gray-600">—</span>
+      </div>
+      <div>
+       <div class="flex items-center gap-2 mb-2"><i data-lucide="bookmark" style="width:15px;height:15px;color:#9333ea;"></i> <span data-i18n="important_notes" class="text-xs font-semibold text-gray-500">Important Notes</span>
+       </div>
+       <p id="profileNotes" class="text-xs text-gray-600 bg-purple-50 rounded-xl p-3 leading-relaxed">—</p>
+      </div>
+     </div>
+    </section>
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+    <section id="myDoctorsSection" class="mb-4 fade-in" style="animation-delay:0.2s">
+     <h2 id="myDoctorsTitle" data-i18n="my_doctors" class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 px-6">My Doctors</h2>
+     <div class="px-5 pb-2">
+      <button id="myDoctorsToggle" type="button" class="saved-doctors-summary" aria-expanded="false">
+       <span class="saved-doctors-icon"><i data-lucide="heart" style="width:22px;height:22px;fill:currentColor;"></i></span>
+       <span class="saved-doctors-summary-copy"><strong data-i18n="saved_doctors">Saved doctors</strong><span id="savedDoctorsSummary">No doctors added</span></span>
+       <i id="savedDoctorsChevron" data-lucide="chevron-down" style="width:19px;height:19px;color:#94a3b8;"></i>
+      </button>
+      <div id="savedDoctorsList" class="saved-doctors-panel hidden"></div>
+     </div>
+    </section>
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+    <section class="px-5 mb-4 fade-in" style="animation-delay:0.25s">
+     <h2 data-i18n="medical_records" class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 px-1">Medical Records</h2>
+     <div class="medical-records-row"><button class="record-btn bg-white rounded-2xl card-shadow flex flex-col items-center gap-2 hover:bg-blue-50 transition-colors">
+       <div class="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center"><i data-lucide="file-text" style="width:20px;height:20px;color:#2563eb;"></i>
+       </div><span data-i18n="reports" class="text-xs font-medium text-gray-700">Reports</span> </button> <button class="record-btn bg-white rounded-2xl card-shadow flex flex-col items-center gap-2 hover:bg-green-50 transition-colors">
+       <div class="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center"><i data-lucide="clipboard-list" style="width:20px;height:20px;color:#16a34a;"></i>
+       </div><span data-i18n="prescriptions" class="text-xs font-medium text-gray-700">Rx</span> </button> <button class="record-btn bg-white rounded-2xl card-shadow flex flex-col items-center gap-2 hover:bg-purple-50 transition-colors">
+       <div class="w-11 h-11 rounded-xl bg-purple-50 flex items-center justify-center"><i data-lucide="test-tube-2" style="width:20px;height:20px;color:#9333ea;"></i>
+       </div><span data-i18n="lab" class="text-xs font-medium text-gray-700">Lab</span> </button> <button class="record-btn bg-white rounded-2xl card-shadow flex flex-col items-center gap-2 hover:bg-orange-50 transition-colors">
+       <div class="w-11 h-11 rounded-xl bg-orange-50 flex items-center justify-center"><i data-lucide="scan" style="width:20px;height:20px;color:#ea580c;"></i>
+       </div><span data-i18n="xrays" class="text-xs font-medium text-gray-700">X-Rays</span> </button>
+     </div>
+    </section>
+			   
+			   
+
+ 	   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+    <section class="px-5 mb-4 fade-in" style="animation-delay:0.3s">
+     <h2 data-i18n="app_settings" class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 px-1">App Settings</h2>
+     <div class="bg-white rounded-2xl card-shadow p-4 space-y-1">
+      <div class="flex items-center justify-between py-3 border-b border-gray-100">
+       <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center">
+         <i data-lucide="bell" style="width:17px;height:17px;color:#2563eb;"></i>
+        </div><span data-i18n="notifications" class="text-sm font-medium text-gray-800">Notifications</span>
+       </div>
+       <div class="toggle-track active" role="switch" aria-checked="true" tabindex="0">
+        <div class="toggle-thumb"></div>
+       </div>
+      </div>
+      <div class="flex items-center justify-between py-3 border-b border-gray-100">
+       <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center">
+         <i data-lucide="globe" style="width:17px;height:17px;color:#16a34a;"></i>
+        </div><span data-i18n="language" class="text-sm font-medium text-gray-800">Language</span>
+       </div>
+       <div class="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5"><button id="languageEn" type="button" class="language-button text-xs px-3 py-1.5 rounded-md">EN</button> <button id="languageAr" type="button" class="language-button text-xs px-3 py-1.5 rounded-md">AR</button>
+       </div>
+      </div>
+      <div class="flex items-center justify-between py-3 border-b border-gray-100">
+       <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center">
+         <i data-lucide="moon" style="width:17px;height:17px;color:#6b7280;"></i>
+        </div><span data-i18n="dark_mode" class="text-sm font-medium text-gray-800">Dark Mode</span>
+       </div>
+       <div class="toggle-track" role="switch" aria-checked="false" tabindex="0">
+        <div class="toggle-thumb"></div>
+       </div>
+      </div>
+      <button id="privacyPolicyButton" type="button" class="w-full flex items-center justify-between py-3 text-left">
+       <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center">
+         <i data-lucide="shield" style="width:17px;height:17px;color:#9333ea;"></i>
+        </div><span data-i18n="privacy_settings" class="text-sm font-medium text-gray-800">Privacy Settings</span>
+       </div><i data-lucide="chevron-right" style="width:18px;height:18px;color:#9ca3af;"></i>
+      </button>
+     </div>
+    </section>
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+    <section class="px-5 mb-4 fade-in" style="animation-delay:0.35s">
+     <h2 data-i18n="account" class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 px-1">Account</h2>
+     <div class="bg-white rounded-2xl card-shadow p-4">
+      <div class="flex items-center justify-between py-3 border-b border-gray-100">
+       <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center">
+         <i data-lucide="hash" style="width:17px;height:17px;color:#2563eb;"></i>
+        </div>
+        <div>
+         <p data-i18n="account_id" class="text-xs text-gray-400">Account ID</p>
+         <p id="accountPatientId" class="text-sm font-medium text-gray-800">—</p>
+        </div>
+       </div><button class="text-xs text-brand-600 font-medium"><i data-lucide="copy" style="width:14px;height:14px;"></i></button>
+      </div>
+      <div class="flex items-center justify-between py-3 border-b border-gray-100">
+       <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center">
+         <i data-lucide="smartphone" style="width:17px;height:17px;color:#16a34a;"></i>
+        </div>
+        <div>
+         <p data-i18n="linked_phone" class="text-xs text-gray-400">Linked Phone</p>
+         <p id="accountLinkedPhone" class="text-sm font-medium text-gray-800">—</p>
+        </div>
+       </div><span data-i18n="verified" class="text-xs bg-green-50 text-green-600 px-2 py-1 rounded-full font-medium">Verified</span>
+      </div><button id="logoutButton" type="button" class="w-full flex items-center gap-3 py-3 border-b border-gray-100 group">
+       <div class="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center">
+        <i data-lucide="log-out" style="width:17px;height:17px;color:#ea580c;"></i>
+       </div><span data-i18n="log_out" class="text-sm font-medium text-orange-600 group-hover:text-orange-700">Log Out</span> </button> <button id="deleteAccountButton" type="button" class="w-full flex items-center gap-3 py-3 group">
+       <div class="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center">
+        <i data-lucide="trash-2" style="width:17px;height:17px;color:#dc2626;"></i>
+       </div><span data-i18n="delete_account" class="text-sm font-medium text-red-500 group-hover:text-red-600">Delete Account</span> </button>
+     </div>
+    </section>
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+    <section class="px-5 mb-6 fade-in" style="animation-delay:0.4s">
+     <h2 data-i18n="notes_reminders" class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 px-1">Notes &amp; Reminders</h2>
+     <div class="bg-white rounded-2xl card-shadow p-4 space-y-3">
+      <div data-i18n="no_notes" class="text-center text-sm text-gray-400 py-3">No notes or reminders</div>
+     </div>
+    </section>
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+			   
+    <div style="height:20px;"></div>
+   </div>
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+   <div class="bottom-actions">
+    <div class="flex gap-3"><button id="profileMoreButton" type="button" class="flex-1 font-semibold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 transition-colors shadow-lg shadow-blue-200" style="background:#2563eb;color:#ffffff;"> <i data-lucide="house" style="width:16px;height:16px;color:#ffffff;"></i> <span data-i18n="home" style="color:#ffffff;">Home</span> </button> <button class="flex-1 bg-white text-brand-600 font-semibold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 border border-brand-200 hover:bg-brand-50 transition-colors"> <i data-lucide="share-2" style="width:16px;height:16px;"></i> <span data-i18n="share_profile">Share Profile</span> </button>
+    </div>
+   </div>
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		   
+		  
+		   
+  </div>
+
+  <div id="profileEditModal" class="profile-modal" aria-hidden="true">
+    <div class="profile-form-sheet">
+      <div class="flex items-center justify-between mb-4">
+        <h2 data-i18n="patient_data" class="text-lg font-bold text-gray-800">Patient Data</h2>
+        <button id="closeProfileForm" type="button" class="w-9 h-9 rounded-full bg-gray-100 text-gray-600">✕</button>
+      </div>
+      <form id="patientProfileForm">
+        <div class="profile-form-grid">
+          <div class="profile-form-field full"><label data-i18n="full_name_required" for="patient_full_name">Full Name *</label><input id="patient_full_name" name="full_name" type="text" required autocomplete="name"></div>
+          <div class="profile-form-field"><label data-i18n="phone_number" for="patient_phone">Phone Number</label><input id="patient_phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+          <div class="profile-form-field"><label data-i18n="email" for="patient_email">Email</label><input id="patient_email" name="email" type="email" inputmode="email" autocomplete="email"></div>
+          <div class="profile-form-field"><label data-i18n="date_of_birth" for="patient_birth_date">Date of Birth</label><input id="patient_birth_date" name="birth_date" type="date"></div>
+          <div class="profile-form-field"><label data-i18n="gender" for="patient_gender">Gender</label><select id="patient_gender" name="gender"><option data-i18n="select" value="">Select</option><option data-i18n="male" value="ذكر">Male</option><option data-i18n="female" value="أنثى">Female</option></select></div>
+          <div class="profile-form-field"><label data-i18n="governorate" for="patient_governorate">Governorate</label><select id="patient_governorate" name="governorate" required><option data-i18n="select" value="">Select</option><option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>الشرقية</option><option>المنوفية</option><option>القليوبية</option><option>الغربية</option><option>البحيرة</option><option>كفر الشيخ</option><option>دمياط</option><option>بورسعيد</option><option>الإسماعيلية</option><option>السويس</option><option>شمال سيناء</option><option>جنوب سيناء</option><option>الفيوم</option><option>بني سويف</option><option>المنيا</option><option>أسيوط</option><option>سوهاج</option><option>قنا</option><option>الأقصر</option><option>أسوان</option><option>البحر الأحمر</option><option>الوادي الجديد</option><option>مطروح</option></select></div>
+          <div class="profile-form-field full"><label data-i18n="address" for="patient_address">Address</label><input id="patient_address" name="address" type="text" autocomplete="street-address"></div>
+          <div class="profile-form-field"><label data-i18n="emergency_contact" for="patient_emergency_contact">Emergency Contact</label><input id="patient_emergency_contact" name="emergency_contact" type="tel" inputmode="tel"></div>
+          <div class="profile-form-field"><label data-i18n="blood_type" for="patient_blood_type">Blood Type</label><select id="patient_blood_type" name="blood_type"><option data-i18n="select" value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+          <div class="profile-form-field full"><label data-i18n="allergies" for="patient_allergies">Allergies</label><textarea id="patient_allergies" name="allergies"></textarea></div>
+          <div class="profile-form-field full"><label data-i18n="chronic_diseases" for="patient_chronic_diseases">Chronic Diseases</label><textarea id="patient_chronic_diseases" name="chronic_diseases"></textarea></div>
+          <div class="profile-form-field full"><label data-i18n="current_medications" for="patient_medications">Current Medications</label><textarea id="patient_medications" name="medications"></textarea></div>
+          <div class="profile-form-field full"><label data-i18n="important_notes" for="patient_notes">Important Notes</label><textarea id="patient_notes" name="notes"></textarea></div>
+        </div>
+        <div id="profileFormError" class="profile-error"></div>
+        <div class="profile-form-actions"><button data-i18n="save_data" class="profile-save" type="submit">Save Data</button><button id="cancelProfileForm" data-i18n="cancel" class="profile-cancel" type="button">Cancel</button></div>
+      </form>
+    </div>
+  </div>
+	 
+	 
+	 </div>
+ 
+	 
+	 
+	 
+	 
+	 
+	 
+ 
+	 
+	 
+	 
+ 
+	
+
+
+
+	
+
+
+
+	
+	
+	
+	
+	</body>
+</html>
