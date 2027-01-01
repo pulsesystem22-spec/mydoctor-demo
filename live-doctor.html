@@ -1,6 +1,162 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ملف الطبيب | MyDoctor</title><style>
-*{box-sizing:border-box}body{margin:0;background:#e9edf3;font:15px Tahoma,Arial,sans-serif;color:#172033}main{max-width:600px;margin:auto;min-height:100vh;background:#e9edf3}header{background:linear-gradient(135deg,#1e40af,#3b82f6,#60a5fa);color:white;padding:24px 20px 38px}header a{color:white;text-decoration:none}h1{font-size:23px;margin:20px 0 6px}header p{margin:0;color:#dbeafe}section{margin:14px 18px;background:white;border-radius:16px;padding:17px;box-shadow:0 3px 12px #1720330b}h2{font-size:17px;margin:0 0 12px}p,li{line-height:1.7}small{color:#64748b}button{border:0;border-radius:10px;padding:9px 14px;background:#dbeafe;color:#1d4ed8;cursor:pointer}</style></head><body><main><header><a href="index.html">← الرجوع للدليل</a><h1 id="name">جاري تحميل الملف…</h1><p id="specialty"></p></header><section id="status" role="status"></section><div id="details" hidden><section><h2>بيانات العيادة</h2><p id="clinic"></p></section><section><h2>المستشفيات</h2><ul id="hospitals"></ul></section><section><h2>التأمين</h2><ul id="insurance"></ul></section><section><small>بيانات دليل MyDoctor المباشرة</small></section></div></main><script>
-const q=new URLSearchParams(location.search),id=q.get('id'),gov=q.get('governorate'),el=x=>document.getElementById(x);
-function list(target,values){const root=el(target);root.replaceChildren();(values.length?values:['غير متاح']).forEach(v=>{const li=document.createElement('li');li.textContent=typeof v==='string'?v:String(v?.name||v?.label||'');root.append(li)})}
-async function load(){if(!id||!gov||gov.length>100){el('status').textContent='رابط الطبيب غير صالح';return}el('status').textContent='جاري تحميل البيانات من السيرفر…';try{const r=await fetch('https://cloud1.pulseclinic.site/mobileserver/active-doctors.php?'+new URLSearchParams({governorate:gov}),{cache:'no-store'});const j=await r.json();if(!r.ok||!j.success||!Array.isArray(j.doctors))throw Error();const d=j.doctors.find(x=>String(x.id)===id);if(!d){el('name').textContent='الطبيب غير متاح';el('status').textContent='الملف غير موجود في الدليل المنشور لهذه المحافظة.';return}el('name').textContent=d.name;el('specialty').textContent=d.specialty||'غير محدد';el('clinic').textContent=[d.clinic,gov].filter(Boolean).join(' · ');list('hospitals',Array.isArray(d.hospitals)?d.hospitals:[]);list('insurance',Array.isArray(d.insurances)?d.insurances:[]);el('status').hidden=true;el('details').hidden=false}catch(e){el('name').textContent='تعذر تحميل الملف';el('status').textContent='تعذر الاتصال بالسيرفر. ';const b=document.createElement('button');b.textContent='إعادة المحاولة';b.onclick=load;el('status').append(b)}}load();
-</script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ملف الطبيب - MyDoctor</title>
+  
+  
+  <style>
+    :root { --blue:#2563eb; --blue-dark:#1e40af; --ink:#172033; --muted:#64748b; --line:#e7edf5; --bg:#f3f7fc; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; min-height:100%; background:var(--bg); color:var(--ink); font-family:"DM Sans","Noto Sans Arabic",Arial,sans-serif; }
+    button,a { font:inherit; }
+    button { border:0; cursor:pointer; }
+    .page { width:100%; max-width:430px; min-height:100vh; margin:auto; background:var(--bg); padding-bottom:104px; }
+    .hero { position:relative; overflow:hidden; min-height:286px; padding:calc(env(safe-area-inset-top) + 16px) 20px 26px; color:#fff; background:linear-gradient(145deg,#1e3a8a 0%,#2563eb 56%,#60a5fa 100%); border-radius:0 0 32px 32px; box-shadow:0 15px 35px rgba(37,99,235,.22); }
+    .hero:before,.hero:after { content:""; position:absolute; border-radius:50%; background:rgba(255,255,255,.08); }
+    .hero:before { width:210px;height:210px;right:-92px;top:-86px; }
+    .hero:after { width:150px;height:150px;left:-85px;bottom:-75px; }
+    .topbar { position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between; }
+    .icon-btn { width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.15);backdrop-filter:blur(10px); }
+    html[dir="rtl"] #back-btn svg { transform:rotate(180deg); }
+    .top-title { font-size:16px;font-weight:700;letter-spacing:.1px; }
+    .identity { position:relative;z-index:2;display:flex;gap:17px;align-items:center;margin-top:26px; }
+    .avatar { width:96px;height:96px;flex:0 0 96px;border-radius:29px;display:grid;place-items:center;overflow:hidden;font-size:30px;font-weight:800;background:rgba(255,255,255,.97);color:var(--blue);border:4px solid rgba(255,255,255,.32);box-shadow:0 14px 28px rgba(15,23,42,.22); }
+    .avatar img { width:100%;height:100%;object-fit:cover; }
+    .identity-copy { min-width:0; }
+    .name-line { display:flex;align-items:center;gap:8px;margin:0 0 7px;min-width:0; }
+    .identity h1 { min-width:0;font-size:21px;line-height:1.25;margin:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+    .specialty { margin:0 0 11px;color:#dbeafe;font-size:14px;font-weight:600; }
+    .verified { display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.95);color:#1d4ed8;font-size:10px;font-weight:800; }
+    .verified[hidden] { display:none!important; }
+    .hero-location { display:flex;align-items:center;gap:6px;margin-top:12px;color:#e8f1ff;font-size:12px; }
+    .stats { position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:-20px 20px 0;background:#e8eef7;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.10); }
+    .stat { background:#fff;padding:15px 8px;text-align:center; }
+    .stat strong { display:flex;justify-content:center;align-items:center;gap:4px;font-size:15px;color:#1e293b; }
+    .stat span { display:block;margin-top:4px;color:#94a3b8;font-size:10px;font-weight:600; }
+    .quick-actions { display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:18px 20px 2px; }
+    .action { min-height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#fff;color:#475569;box-shadow:0 4px 15px rgba(15,23,42,.06);font-size:10px;font-weight:700; }
+    .action.primary { color:#fff;background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 8px 20px rgba(37,99,235,.28); }
+    .action.call-available { color:#1d4ed8;background:#eff6ff;box-shadow:0 6px 18px rgba(37,99,235,.16); }
+    .action.call-available svg { color:#2563eb;stroke-width:2.5; }
+    .action.whatsapp { color:#16a34a; }
+    .action.saved { color:#db2777;background:#fdf2f8; }
+    .content { padding:12px 20px 0; }
+    .card { margin-bottom:13px;padding:18px;background:#fff;border:1px solid rgba(226,232,240,.8);border-radius:22px;box-shadow:0 5px 18px rgba(15,23,42,.05); }
+    .section-head { display:flex;align-items:center;gap:9px;margin-bottom:12px;color:#1e293b; }
+    .section-icon { width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--blue);background:#eff6ff; }
+    .section-head h2 { margin:0;font-size:15px;font-weight:800; }
+    .about { margin:0;color:#64748b;font-size:13px;line-height:1.75; }
+    .details-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+    .detail-box { min-width:0;padding:12px;border-radius:14px;background:#f8fafc;border:1px solid #edf2f7; }
+    .detail-box.wide { grid-column:1/-1; }
+    .detail-label { display:flex;align-items:center;gap:5px;margin-bottom:6px;color:#94a3b8;font-size:10px;font-weight:700; }
+    .detail-value { display:block;color:#334155;font-size:12px;font-weight:700;line-height:1.5;overflow-wrap:anywhere; }
+    .chips { display:flex;flex-wrap:wrap;gap:8px; }
+    .chip-value { padding:9px 12px;border-radius:11px;background:#eff6ff;border:1px solid #dbeafe;color:#1d4ed8;font-size:11px;font-weight:800; }
+    .clinic-list { display:grid;gap:12px; }
+    .clinic { padding:14px;border-radius:17px;background:#f8fafc;border:1px solid #e7edf5; }
+    .clinic-top { display:flex;gap:12px;align-items:flex-start; }
+    .clinic-logo { width:54px;height:54px;flex:0 0 54px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#60a5fa,#2563eb); }
+    .clinic h3 { margin:1px 0 5px;font-size:14px; }
+    .clinic-line { display:flex;align-items:center;gap:6px;margin-top:5px;color:#64748b;font-size:11px;line-height:1.45; }
+    .clinic-actions { display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px; }
+    .soft-btn { height:39px;border-radius:12px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px; }
+    .soft-btn.blue { color:white;background:var(--blue); }
+    .insurance-list { display:flex;flex-wrap:wrap;gap:8px; }
+    .insurance { padding:9px 13px;border-radius:11px;background:#f8fafc;border:1px solid #e7edf5;color:#475569;font-size:11px;font-weight:800;letter-spacing:.3px; }
+    .social-list { display:grid;grid-template-columns:1fr 1fr;gap:9px; }
+    .social-link { min-height:43px;padding:9px 11px;border-radius:13px;display:flex;align-items:center;gap:8px;text-decoration:none;background:#f8fafc;border:1px solid #e7edf5;color:#334155;font-size:11px;font-weight:800; }
+    .social-link img { width:20px;height:20px;object-fit:contain; }
+    .empty { color:#94a3b8;font-size:12px; }
+    .loading-note { display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px 0;color:#64748b;font-size:11px; }
+    .loading-note.hidden { display:none; }
+    .review-row { display:flex;align-items:center;gap:14px; }
+    .score { min-width:76px;text-align:center;padding-right:14px;border-right:1px solid var(--line); }
+    .score strong { font-size:27px; }
+    .stars { color:#f59e0b;letter-spacing:1px;font-size:13px; }
+    .review-copy { color:#64748b;font-size:12px;line-height:1.55; }
+    .bottom-bar { position:fixed;z-index:20;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:430px;padding:12px 20px calc(env(safe-area-inset-bottom) + 12px);background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-top:1px solid rgba(226,232,240,.85); }
+    .book-bottom { width:100%;height:54px;border-radius:17px;color:#fff;background:linear-gradient(135deg,#2563eb,#1d4ed8);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 10px 24px rgba(37,99,235,.28); }
+    .toast { position:fixed;z-index:30;left:50%;bottom:90px;transform:translate(-50%,30px);padding:11px 16px;border-radius:13px;background:#172033;color:white;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap; }
+    .toast.show { opacity:1;transform:translate(-50%,0); }
+    @media(min-width:431px){ .page{box-shadow:0 0 45px rgba(15,23,42,.12)} }
+  </style>
+<link rel="stylesheet" href="tailwind.css"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><style>[hidden]{display:none!important}html,body{min-height:100%;}body{font-family:Outfit,'Noto Sans Arabic',Tahoma,sans-serif}.ico{display:inline-block;width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.phone-frame{min-height:100vh;max-width:480px;margin:auto}.fade-in{opacity:1!important}</style><script defer src="live-profile.js"></script></head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="topbar">
+        <button class="icon-btn" id="back-btn" aria-label="الرجوع"><i data-lucide="arrow-left" width="21"></i></button>
+        <div class="top-title" data-i18n="doctor_profile">ملف الطبيب</div>
+        <button class="icon-btn" id="share-btn" aria-label="مشاركة الملف"><i data-lucide="share-2" width="20"></i></button>
+      </div>
+      <div class="identity">
+        <div class="avatar" id="doctor-avatar"><span id="avatar-initials">DR</span><img id="doctor-image" alt="" hidden></div>
+        <div class="identity-copy">
+          <div class="name-line"><h1 id="doctor-name" dir="auto">طبيب</h1><span class="verified" id="verification-badge" hidden><i data-lucide="badge-check" width="15"></i><span id="verification-text">طبيب موثّق</span></span></div>
+          <p class="specialty" id="doctor-specialty" dir="auto">تخصص طبي</p>
+          <div class="hero-location"><i data-lucide="map-pin" width="14"></i><span id="doctor-location">مصر</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Doctor information">
+      <div class="stat"><strong id="experience">—</strong><span data-i18n="years_experience">سنوات الخبرة</span></div>
+      <div class="stat"><strong id="governorates-count">—</strong><span data-i18n="governorates">المحافظات</span></div>
+      <div class="stat"><strong id="clinics-count">—</strong><span data-i18n="clinics">العيادات</span></div>
+    </section>
+
+    <section class="quick-actions">
+      <button class="action" id="call-btn"><i data-lucide="phone" width="20"></i><span data-i18n="call">اتصال</span></button>
+      <button class="action whatsapp" id="whatsapp-btn"><i data-lucide="message-circle" width="21"></i><span>WhatsApp</span></button>
+      <button class="action" id="save-btn"><i data-lucide="heart" width="21"></i><span data-i18n="save">حفظ</span></button>
+    </section>
+    <div class="loading-note" id="loading-note"><i data-lucide="refresh-cw" width="14"></i><span data-i18n="loading">جارٍ تحميل بيانات الطبيب...</span></div>
+
+    <div class="content">
+      <section class="card">
+        <div class="section-head"><span class="section-icon"><i data-lucide="user" width="18"></i></span><h2 data-i18n="basic_information">البيانات الأساسية</h2></div>
+        <div class="details-grid" id="basic-details"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><span class="section-icon"><i data-lucide="map-pin" width="18"></i></span><h2 data-i18n="governorates">المحافظات</h2></div>
+        <div class="chips" id="governorates-list"></div>
+      </section>
+
+      <section class="card" id="hospitals-card">
+        <div class="section-head"><span class="section-icon"><i data-lucide="hospital" width="18"></i></span><h2 data-i18n="hospitals">المستشفيات التي يعمل بها</h2></div>
+        <div class="chips" id="hospitals-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><span class="section-icon"><i data-lucide="building-2" width="18"></i></span><h2 data-i18n="clinics_availability">العيادات والمواعيد</h2></div>
+        <div class="clinic-list" id="clinics-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><span class="section-icon"><i data-lucide="file-text" width="18"></i></span><h2 data-i18n="about_doctor">نبذة عن الطبيب</h2></div>
+        <p class="about" id="doctor-about" dir="auto"></p>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><span class="section-icon"><i data-lucide="share-2" width="18"></i></span><h2 data-i18n="contact_social">التواصل ووسائل التواصل الاجتماعي</h2></div>
+        <div class="details-grid" id="contact-details"></div>
+        <div class="social-list" id="social-list" style="margin-top:10px"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><span class="section-icon"><i data-lucide="shield-check" width="18"></i></span><h2 data-i18n="accepted_insurance">شركات التأمين المقبولة</h2></div>
+        <div class="insurance-list" id="insurance-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="bottom-bar" id="booking-bar" hidden><button class="book-bottom book-action"><i data-lucide="calendar-check" width="20"></i><span data-i18n="book_appointment">احجز موعدًا</span></button></div>
+  <div class="toast" id="toast"></div>
+
+  
+</body>
+</html>
